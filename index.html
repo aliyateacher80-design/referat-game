@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT-Сабақ: Реферат және Безендіру</title>
+    <style>
+        :root { --main-color: #34495e; --accent-color: #3498db; --success: #27ae60; }
+        body { font-family: 'Segoe UI', sans-serif; background: #ecf0f1; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .game-card { background: white; width: 90%; max-width: 500px; padding: 30 dashed; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); text-align: center; padding: 30px; position: relative; overflow: hidden; }
+        .progress-container { width: 100%; height: 8px; background: #ddd; border-radius: 4px; margin: 15px 0; }
+        .progress-bar { width: 0%; height: 100%; background: var(--accent-color); border-radius: 4px; transition: 0.4s; }
+        input[type="text"] { width: 80%; padding: 12px; border: 2px solid #bdc3c7; border-radius: 10px; margin-bottom: 15px; font-size: 16px; }
+        .btn { background: var(--accent-color); color: white; border: none; padding: 12px 25px; border-radius: 10px; cursor: pointer; font-size: 16px; width: 100%; margin: 5px 0; transition: 0.3s; }
+        .btn:hover { background: #2980b9; transform: translateY(-2px); }
+        .music-btn { position: absolute; top: 10px; right: 10px; cursor: pointer; font-size: 24px; background: none; border: none; }
+        .hidden { display: none; }
+        #question-area { text-align: left; }
+        .score-text { font-size: 32px; color: var(--success); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="game-card">
+    <button class="music-btn" onclick="toggleMusic()" id="mBtn">🔇</button>
+    <audio id="bgMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="start-screen">
+        <h2>📑 Реферат Зертханасы</h2>
+        <p>6-сынып Информатика</p>
+        <input type="text" id="studentName" placeholder="Есіміңді енгіз...">
+        <button class="btn" onclick="startGame()">Бастау</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div class="progress-container"><div class="progress-bar" id="bar"></div></div>
+        <p id="q-count" style="color: gray; font-size: 14px;"></p>
+        <h3 id="question-text"></h3>
+        <div id="options"></div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2 id="congrats-title"></h2>
+        <div class="score-text" id="final-score"></div>
+        <p id="ai-feedback" style="background: #f9f9f9; padding: 15px; border-radius: 10px; border-left: 5px solid var(--success);"></p>
+        <button class="btn" onclick="location.reload()">Қайталау</button>
+    </div>
+</div>
+
+<script>
+    let currentStep = 0;
+    let totalScore = 0;
+    let userName = "";
+    const music = document.getElementById('bgMusic');
+
+    const quizData = [
+        { q: "Рефераттың ең бірінші беті қалай аталады?", a: ["Кіріспе", "Титул беті", "Мазмұны"], c: 1 },
+        { q: "Негізгі мәтін үшін стандартты қаріп (шрифт) өлшемі қандай?", a: ["12", "16", "14"], c: 2 },
+        { q: "Мәтін жолдарының арасындағы стандартты қашықтық (интервал)?", a: ["1,5", "1,0", "2,0"], c: 0 },
+        { q: "Рефераттың соңында міндетті түрде не болуы керек?", a: ["Күнделік", "Әдебиеттер тізімі", "Суреттер жинағы"], c: 1 },
+        { q: "Рефераттың мақсаты мен өзектілігі қай бөлімде жазылады?", a: ["Кіріспеде", "Қорытындыда", "Титул бетінде"], c: 0 },
+        { q: "Мәтінді безендіруде тегістеудің (выравнивание) қай түрі қолданылады?", a: ["Ортасы бойынша", "Ені бойынша (По ширине)", "Оң жақ шетімен"], c: 1 }
+    ];
+
+    function toggleMusic() {
+        if (music.paused) { music.play(); document.getElementById('mBtn').innerText = "🔊"; }
+        else { music.pause(); document.getElementById('mBtn').innerText = "🔇"; }
+    }
+
+    function startGame() {
+        userName = document.getElementById('studentName').value;
+        if(!userName) return alert("Атыңды жаз!");
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        if(currentStep < quizData.length) {
+            const data = quizData[currentStep];
+            document.getElementById('q-count').innerText = `Сұрақ ${currentStep + 1} / 6`;
+            document.getElementById('question-text').innerText = data.q;
+            document.getElementById('bar').style.width = (currentStep / quizData.length * 100) + "%";
+            
+            let btns = "";
+            data.a.forEach((opt, i) => {
+                btns += `<button class="btn" style="background:#f1f1f1; color:black; text-align:left;" onclick="check(${i})">${opt}</button>`;
+            });
+            document.getElementById('options').innerHTML = btns;
+        } else {
+            showResult();
+        }
+    }
+
+    function check(idx) {
+        if(idx === quizData[currentStep].c) totalScore++;
+        currentStep++;
+        loadQuestion();
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('bar').style.width = "100%";
+        
+        document.getElementById('congrats-title').innerText = "Керемет, " + userName + "!";
+        document.getElementById('final-score').innerText = totalScore + " / 6 ұпай";
+        
+        let msg = "";
+        if(totalScore === 6) msg = "ЖИ Сараптамасы: Сен реферат жазудың нағыз шеберісің! Барлық ережелерді үздік меңгердің.";
+        else if(totalScore >= 4) msg = "ЖИ Сараптамасы: Жақсы нәтиже! Бірақ стандарттарды (14 қаріп, 1.5 интервал) тағы бір рет қайтала.";
+        else msg = "ЖИ Сараптамасы: Реферат құрылымын қайта қарап шығуыңды ұсынамын. Іске сәт!";
+        
+        document.getElementById('ai-feedback').innerText = msg;
+    }
+</script>
+
+</body>
+</html>
